@@ -1,0 +1,23 @@
+[package]
+name = "url-shortener"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "shorten"
+path = "src/bin/shorten.rs"
+
+[[bin]]
+name = "redirect"
+path = "src/bin/redirect.rs"
+
+[dependencies]
+
+lambda_http = "1.0.0"
+aws-config = "1"
+aws-sdk-dynamodb = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+
+tokio = { version = "1", features = ["macros"] }

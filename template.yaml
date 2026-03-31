@@ -1,0 +1,72 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Globals:
+  Function:
+    MemorySize: 128
+    Timeout: 10
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref UrlTable
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+
+  UrlTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: url-shortener
+      AttributeDefinitions:
+        - AttributeName: code
+          AttributeType: S
+      KeySchema:
+        - AttributeName: code
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  ShortenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: url-shortener-shorten
+      CodeUri: .
+      Handler: bootstrap
+      Runtime: provided.al2
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref UrlTable
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /shorten
+            Method: POST
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: shorten
+
+  RedirectFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: url-shortener-redirect
+      CodeUri: .
+      Handler: bootstrap
+      Runtime: provided.al2
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref UrlTable
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /{code}
+            Method: GET
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: redirect

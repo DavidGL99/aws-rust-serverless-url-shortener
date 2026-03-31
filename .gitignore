@@ -1,0 +1,32 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# macOS / Linux / Windows
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+
+# AWS SAM
+.aws-sam/
+
+# Cargo Lambda
+.lambda/
+
+# Build artifacts
+bootstrap
+*.zip
+
+# Temporary files
+*.tmp
+*.swp
